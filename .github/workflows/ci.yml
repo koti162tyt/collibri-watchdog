@@ -1,0 +1,30 @@
+# Офлайн-проверки collibri-watchdog на каждый push в main и pull_request.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  watchdog:
+    name: watchdog checks / Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Забрать репозиторий
+        uses: actions/checkout@v4
+      - name: Поставить Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Скомпилировать файлы
+        run: python -m py_compile app.py watch.py web.py ci_check.py link.py fake_panel.py
+      - name: Офлайн-проверки
+        run: python ci_check.py

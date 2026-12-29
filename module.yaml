@@ -1,0 +1,26 @@
+name: "Watchdog"
+description: "Мониторинг модулей через шину: /health соседей, история переходов, аптайм, алерты через collibri-notify."
+entry: app.py
+web: true
+web_path: watchdog
+recommends: [collibri-notify]
+
+env:
+  WATCHDOG_INTERVAL:
+    default: "30"
+    description: "период опроса соседей, секунды (перекрывает interval из /config; 1–86400)"
+  WATCHDOG_DATA_DIR:
+    default: ""
+    description: "каталог для watchdog.json; пусто — data/ внутри модуля"
+  WATCHDOG_WEB_PORT:
+    default: "8096"
+    description: "локальный порт автономного запуска (без PANEL_MODULE_PORT)"
+  WATCHDOG_NOTIFY_MODULE:
+    default: "collibri-notify"
+    description: "ключ модуля-уведомлений, куда идёт алерт"
+
+checks:
+  - name: compile
+    run: python -m py_compile app.py watch.py web.py ci_check.py link.py fake_panel.py
+  - name: offline
+    run: python ci_check.py

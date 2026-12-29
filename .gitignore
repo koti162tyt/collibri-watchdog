@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/
+*.log
+*.db
+.pytest_cache/
+watchdog.json
+*.tmp
+*.broken
